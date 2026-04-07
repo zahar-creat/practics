@@ -1,0 +1,169 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="bg-shape bg-shape-a"></div>
+  <div class="bg-shape bg-shape-b"></div>
+
+  <nav class="navbar navbar-expand-lg sticky-top app-nav">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="#">PulseBoard</a>
+      <div class="auth-wrap ms-auto" id="authPanel">
+        <form id="loginForm" class="auth-form row g-2">
+          <div class="col-sm-auto">
+            <input class="form-control form-control-sm" type="text" name="username" placeholder="Логин" required />
+          </div>
+          <div class="col-sm-auto">
+            <input class="form-control form-control-sm" type="password" name="password" placeholder="Пароль" required minlength="4" />
+          </div>
+          <div class="col-sm-auto">
+            <button class="btn btn-sm btn-brand" type="submit">Войти</button>
+          </div>
+        </form>
+
+        <form id="registerForm" class="auth-form row g-2 mt-2 mt-lg-0 ms-lg-2">
+          <div class="col-sm-auto">
+            <input class="form-control form-control-sm" type="text" name="username" placeholder="Новый логин" required />
+          </div>
+          <div class="col-sm-auto">
+            <input class="form-control form-control-sm" type="password" name="password" placeholder="Новый пароль" required minlength="4" />
+          </div>
+          <div class="col-sm-auto">
+            <button class="btn btn-sm btn-outline-brand" type="submit">Регистрация</button>
+          </div>
+        </form>
+
+        <div id="sessionInfo" class="d-none align-items-center gap-2">
+          <span class="session-pill">Пользователь: <strong id="sessionUsername"></strong></span>
+          <button id="logoutBtn" class="btn btn-sm btn-outline-danger" type="button">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div id="statusBar" class="alert d-none" role="alert"></div>
+
+    <div class="row g-4">
+      <aside class="col-xl-3">
+        <section class="glass-card p-3 reveal">
+          <h2 class="h5 mb-3">Пользователи</h2>
+          <p class="text-muted small mb-3">Подпишитесь на авторов, чтобы сформировать персональную ленту.</p>
+          <div id="usersList" class="stack-list"></div>
+        </section>
+
+        <section class="glass-card p-3 mt-4 reveal" id="incomingRequestsCard">
+          <h2 class="h5 mb-3">Запросы доступа</h2>
+          <div id="incomingRequests" class="stack-list"></div>
+        </section>
+      </aside>
+
+      <section class="col-xl-9">
+        <section class="glass-card p-3 p-md-4 reveal" id="createPostSection">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+            <h1 class="h4 mb-0">Создать пост</h1>
+            <small class="text-muted">Поддерживаются теги: `новости, javascript, дизайн`</small>
+          </div>
+
+          <form id="createPostForm" class="row g-3">
+            <div class="col-12">
+              <input class="form-control" type="text" name="title" placeholder="Заголовок поста" required maxlength="120" />
+            </div>
+            <div class="col-12">
+              <textarea class="form-control" name="content" rows="4" placeholder="Текст поста" required></textarea>
+            </div>
+            <div class="col-md-7">
+              <input class="form-control" type="text" name="tags" placeholder="Теги через запятую" />
+            </div>
+            <div class="col-md-5">
+              <select class="form-select" name="visibility">
+                <option value="public">Публичный</option>
+                <option value="followers">Только для подписчиков</option>
+                <option value="request">Только по запросу</option>
+              </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button class="btn btn-brand" type="submit">Опубликовать</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="glass-card p-3 p-md-4 mt-4 reveal">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+            <div class="btn-group" role="group" aria-label="Выбор вкладки">
+              <button class="btn btn-sm btn-tab active" data-tab="feed" type="button">Лента подписок</button>
+              <button class="btn btn-sm btn-tab" data-tab="public" type="button">Публичные посты</button>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+              <select id="tagFilter" class="form-select form-select-sm">
+                <option value="">Все теги</option>
+              </select>
+              <select id="sortSelect" class="form-select form-select-sm">
+                <option value="newest">Сначала новые</option>
+                <option value="oldest">Сначала старые</option>
+                <option value="tag">По тегу (A-Я)</option>
+              </select>
+            </div>
+          </div>
+          <p id="feedHint" class="text-muted small mb-3"></p>
+          <div id="postList" class="post-grid"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form id="editPostForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editModalLabel">Редактировать пост</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="postId" />
+            <div class="mb-3">
+              <label class="form-label">Заголовок</label>
+              <input class="form-control" type="text" name="title" required maxlength="120" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Текст</label>
+              <textarea class="form-control" name="content" rows="5" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Теги</label>
+              <input class="form-control" type="text" name="tags" placeholder="tag1, tag2" />
+            </div>
+            <div>
+              <label class="form-label">Видимость</label>
+              <select class="form-select" name="visibility">
+                <option value="public">Публичный</option>
+                <option value="followers">Только для подписчиков</option>
+                <option value="request">Только по запросу</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+            <button type="submit" class="btn btn-brand">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
